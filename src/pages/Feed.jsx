@@ -53,25 +53,11 @@ function ActionButton({ label, value, children }) {
   )
 }
 
-function VideoCard({ video, username, caption, meta, active, preload, onActive }) {
+function VideoCard({ video, username, caption, meta, active }) {
   const ref = useRef(null)
 
-  // Report to the parent when this card scrolls into view.
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) onActive?.()
-      },
-      { threshold: [0, 0.6, 1] },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [onActive])
-
-  // Play only the active card; pause (and rewind) everything else to free the
-  // decoder and stop it eating CPU/network in the background.
+  // Play only the active card; pause (and rewind) neighbours to free the
+  // decoder and stop them eating CPU/network in the background.
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -84,7 +70,7 @@ function VideoCard({ video, username, caption, meta, active, preload, onActive }
   }, [active])
 
   return (
-    <section className="relative h-full w-full shrink-0 snap-start snap-always bg-black">
+    <>
       <video
         ref={ref}
         src={video.src}
@@ -92,8 +78,9 @@ function VideoCard({ video, username, caption, meta, active, preload, onActive }
         loop
         muted
         playsInline
-        preload={preload}
-        className="absolute inset-0 h-full w-full object-cover"
+        preload="auto"
+        // translateZ(0) + will-change promote the video to its own GPU layer.
+        className="absolute inset-0 h-full w-full transform-gpu object-cover [will-change:transform]"
       />
       {/* readability gradient */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" />
@@ -122,7 +109,7 @@ function VideoCard({ video, username, caption, meta, active, preload, onActive }
         <p className="text-base font-bold drop-shadow">@{username}</p>
         <p className="mt-1 text-sm leading-snug drop-shadow">{caption}</p>
       </div>
-    </section>
+    </>
   )
 }
 
@@ -163,8 +150,7 @@ export default function Feed() {
 
   // --- silent session tracking ---
   const sessionStartRef = useRef(Date.now())
-  const seenRef = useRef(new Set())
-  const [videosScrolled, setVideosScrolled] = useState(0)
+  const seenRef = useRef(new Set([0])) // video 0 is seen on load
 
   // --- infinite scroll pagination ---
   const idsRef = useRef(new Set()) // dedupe videos across batches
@@ -172,17 +158,18 @@ export default function Feed() {
   const loadingMoreRef = useRef(false) // guard against overlapping fetches
   const hasMoreRef = useRef(true) // stop when Pexels runs out
   const [activeIndex, setActiveIndex] = useState(0)
+  const lastIdxRef = useRef(0) // last committed active index (guards re-renders)
 
   // --- break flow ---
   const [onBreak, setOnBreak] = useState(false)
   const [countdown, setCountdown] = useState(REDIRECT_COUNTDOWN)
   const redirectedRef = useRef(false) // ensure the /game redirect fires once
 
+  // Record the active index. seenRef is a plain ref (no re-render); activeIndex
+  // is state but the scroll handler only calls this when the index changes.
   const markSeen = (index) => {
-    setActiveIndex(index)
-    if (seenRef.current.has(index)) return
     seenRef.current.add(index)
-    setVideosScrolled(seenRef.current.size)
+    setActiveIndex(index)
   }
 
   // Append only videos we haven't shown yet, and return how many were new.
@@ -320,13 +307,17 @@ export default function Feed() {
     )
   }
 
-  // Derive the current card from scrollTop: drives which video plays, the
-  // preload window, and the infinite-scroll trigger — all from one signal.
+  // Derive the current card from scrollTop. This runs per scroll event but does
+  // O(1) work and only touches React state when the integer index changes — so
+  // no re-render happens per pixel, only once per video.
   const handleScroll = (e) => {
     const el = e.currentTarget
     if (!el.clientHeight) return
     const idx = Math.round(el.scrollTop / el.clientHeight)
-    markSeen(idx) // updates activeIndex (play/preload) + session tracking
+    if (idx !== lastIdxRef.current) {
+      lastIdxRef.current = idx
+      markSeen(idx) // drives which video plays + which cards are rendered
+    }
     if (idx >= videos.length - 3) loadMore()
   }
 
@@ -334,25 +325,27 @@ export default function Feed() {
     <Screen>
       <div
         onScroll={handleScroll}
-        className="no-scrollbar h-full w-full snap-y snap-mandatory overflow-y-scroll scroll-smooth"
+        className="no-scrollbar h-full w-full snap-y snap-mandatory overflow-y-scroll"
       >
-        {videos.map((video, i) => {
-          const distance = i - activeIndex
-          // Preload the active video and the next two; leave the rest alone.
-          const preload = distance >= 0 && distance <= 2 ? 'auto' : 'none'
-          return (
-            <VideoCard
-              key={video.id}
-              video={video}
-              username={USERNAMES[i % USERNAMES.length]}
-              caption={CAPTIONS[i % CAPTIONS.length]}
-              meta={counts(i + 1)}
-              active={i === activeIndex}
-              preload={preload}
-              onActive={() => markSeen(i)}
-            />
-          )
-        })}
+        {videos.map((video, i) => (
+          // The snap wrapper is always rendered (keeps scroll height + native
+          // snap points stable), but the heavy <video> only mounts for the
+          // active card and its immediate neighbours — simple virtualization.
+          <section
+            key={video.id}
+            className="relative h-full w-full shrink-0 snap-start snap-always bg-black"
+          >
+            {Math.abs(i - activeIndex) <= 1 && (
+              <VideoCard
+                video={video}
+                username={USERNAMES[i % USERNAMES.length]}
+                caption={CAPTIONS[i % CAPTIONS.length]}
+                meta={counts(i + 1)}
+                active={i === activeIndex}
+              />
+            )}
+          </section>
+        ))}
       </div>
       {onBreak && <BreakOverlay seconds={countdown} />}
     </Screen>
