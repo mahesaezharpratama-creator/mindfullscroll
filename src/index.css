@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Hide the scrollbar while keeping the element scrollable (used by the feed). */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE / old Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome / Safari */
+}
