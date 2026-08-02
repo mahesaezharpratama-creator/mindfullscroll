@@ -4,7 +4,7 @@ import { fetchPortraitVideos } from '../lib/pexels.js'
 import { useSession } from '../context/SessionContext.jsx'
 
 // How long the feed runs before the break takes over. Change this one value.
-const SCROLL_DURATION = 3 * 60 * 1000 // 3 minutes, in ms
+const SCROLL_DURATION = 15 * 60 * 1000 // 15 minutes, in ms
 // Countdown shown on the break overlay before redirecting to /game.
 const REDIRECT_COUNTDOWN = 3 // seconds
 

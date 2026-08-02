@@ -17,6 +17,7 @@ function makeInitialSession() {
     jenis_kelamin: null,
     jam_medsos: null,
     skala_kecanduan: null,
+    gagal_berhenti: null,
     // feed
     durasi_scroll_detik: null,
     jumlah_video_dilewati: null,

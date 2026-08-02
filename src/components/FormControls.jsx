@@ -66,6 +66,31 @@ export function Segmented({ options, value, onChange }) {
   )
 }
 
+// Vertical single-choice list — good for options with long labels on mobile.
+export function OptionList({ options, value, onChange }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {options.map((opt) => {
+        const active = value === opt.value
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            className={`w-full rounded-xl border px-4 py-3 text-left text-sm leading-snug transition ${
+              active
+                ? 'border-slate-900 bg-slate-900 font-medium text-white'
+                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+            }`}
+          >
+            {opt.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 // 1–5 rating scale.
 export function Scale({ value, onChange, min = 1, max = 5, lowLabel, highLabel }) {
   const points = []

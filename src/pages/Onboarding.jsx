@@ -1,25 +1,33 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../context/SessionContext.jsx'
-import {
-  Field,
-  TextInput,
-  Select,
-  Scale,
-} from '../components/FormControls.jsx'
+import { Field, OptionList } from '../components/FormControls.jsx'
 
-// --- dummy question config — replace with the real ones later ---
+// --- question config — edit labels/values here to change wording ---
+const UMUR_OPTIONS = [
+  { value: 'lt_15', label: '< 15 Tahun' },
+  { value: '15_18', label: '15 – 18 Tahun (Usia SMA)' },
+  { value: 'gt_18', label: '> 18 Tahun' },
+]
 const GENDER_OPTIONS = [
   { value: 'perempuan', label: 'Perempuan' },
   { value: 'laki-laki', label: 'Laki-laki' },
   { value: 'lainnya', label: 'Lainnya / tidak ingin menyebut' },
 ]
-const SOCIAL_HOURS_OPTIONS = [
-  { value: '<1', label: 'Kurang dari 1 jam' },
-  { value: '1-3', label: '1–3 jam' },
-  { value: '3-5', label: '3–5 jam' },
-  { value: '5-8', label: '5–8 jam' },
-  { value: '>8', label: 'Lebih dari 8 jam' },
+const JAM_SCROLL_OPTIONS = [
+  { value: 'lt_1', label: '< 1 Jam' },
+  { value: '1_3', label: '1 – 3 Jam' },
+  { value: 'gt_3', label: '> 3 Jam' },
+]
+const KECANDUAN_OPTIONS = [
+  { value: 'ya_banget', label: 'Ya, banget (susah berhenti)' },
+  { value: 'kadang', label: 'Lumayan / Kadang-kadang' },
+  { value: 'terkontrol', label: 'Gak terlalu (masih bisa kontrol)' },
+]
+const GAGAL_BERHENTI_OPTIONS = [
+  { value: 'sering', label: 'Sering banget' },
+  { value: 'beberapa_kali', label: 'Pernah beberapa kali' },
+  { value: 'tidak_pernah', label: 'Gak pernah' },
 ]
 
 export default function Onboarding() {
@@ -31,7 +39,8 @@ export default function Onboarding() {
     umur: '',
     jenisKelamin: '',
     jamMedsos: '',
-    kecanduan: null, // 1–5
+    kecanduan: '',
+    gagalBerhenti: '',
     bersedia: false,
   })
 
@@ -40,10 +49,11 @@ export default function Onboarding() {
   const handleStart = () => {
     if (!form.bersedia) return
     update({
-      umur: form.umur ? Number(form.umur) : null,
+      umur: form.umur || null,
       jenis_kelamin: form.jenisKelamin || null,
       jam_medsos: form.jamMedsos || null,
-      skala_kecanduan: form.kecanduan,
+      skala_kecanduan: form.kecanduan || null,
+      gagal_berhenti: form.gagalBerhenti || null,
     })
     // eslint-disable-next-line no-console
     console.log('[mindfulscroll] onboarding', form)
@@ -53,9 +63,7 @@ export default function Onboarding() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col gap-6 px-5 py-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Selamat Datang 👋
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-900">Selamat Datang 👋</h1>
         <p className="text-sm leading-relaxed text-slate-600">
           Ini adalah penelitian tentang kebiasaan scrolling. Kamu akan
           menggunakan aplikasi simulasi selama beberapa menit lalu mengisi
@@ -63,40 +71,44 @@ export default function Onboarding() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-5">
-        <Field label="Umur">
-          <TextInput
-            type="number"
-            inputMode="numeric"
-            min={1}
-            placeholder="Masukkan umur"
+      <div className="flex flex-col gap-6">
+        <Field label="1. Berapa umur kamu saat ini?">
+          <OptionList
+            options={UMUR_OPTIONS}
             value={form.umur}
-            onChange={(e) => set('umur', e.target.value)}
+            onChange={(v) => set('umur', v)}
           />
         </Field>
 
         <Field label="Jenis kelamin">
-          <Select
+          <OptionList
             options={GENDER_OPTIONS}
             value={form.jenisKelamin}
             onChange={(v) => set('jenisKelamin', v)}
           />
         </Field>
 
-        <Field label="Berapa jam sehari buka media sosial?">
-          <Select
-            options={SOCIAL_HOURS_OPTIONS}
+        <Field label="2. Berapa jam biasanya kamu scrolling TikTok/Reels dalam sehari?">
+          <OptionList
+            options={JAM_SCROLL_OPTIONS}
             value={form.jamMedsos}
             onChange={(v) => set('jamMedsos', v)}
           />
         </Field>
 
-        <Field label="Apakah kamu merasa kecanduan media sosial?">
-          <Scale
+        <Field label="3. Apakah kamu merasa sudah di tahap kecanduan / susah berhenti scrolling?">
+          <OptionList
+            options={KECANDUAN_OPTIONS}
             value={form.kecanduan}
             onChange={(v) => set('kecanduan', v)}
-            lowLabel="Tidak sama sekali"
-            highLabel="Sangat kecanduan"
+          />
+        </Field>
+
+        <Field label="4. Pernah berniat berhenti scrolling buat belajar/istirahat, tapi tetap gagal?">
+          <OptionList
+            options={GAGAL_BERHENTI_OPTIONS}
+            value={form.gagalBerhenti}
+            onChange={(v) => set('gagalBerhenti', v)}
           />
         </Field>
       </div>

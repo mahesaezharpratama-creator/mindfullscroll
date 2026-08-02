@@ -1,28 +1,28 @@
 import { useState } from 'react'
 import { useSession } from '../context/SessionContext.jsx'
 import { saveSession } from '../lib/supabase.js'
-import {
-  Field,
-  TextArea,
-  Segmented,
-  Scale,
-} from '../components/FormControls.jsx'
+import { Field, OptionList, TextArea } from '../components/FormControls.jsx'
 
-// --- dummy question config — replace with the real ones later ---
-const FEELING_OPTIONS = [
-  { value: 'kesel', label: 'Kesel' },
-  { value: 'kaget', label: 'Kaget' },
-  { value: 'biasa', label: 'Biasa' },
-  { value: 'lega', label: 'Lega' },
+// --- question config — edit labels/values here to change wording ---
+const PERASAAN_OPTIONS = [
+  { value: 'kaget_sadar', label: 'Kaget/kesel bentar, tapi terus sadar waktu' },
+  { value: 'biasa', label: 'Biasa aja' },
+  { value: 'kesel_keluar', label: 'Kesel banget, pengen keluar dari web' },
 ]
-const INSTALL_OPTIONS = [
-  { value: 'ya', label: 'Ya' },
-  { value: 'tidak', label: 'Tidak' },
+const FOKUS_OPTIONS = [
+  { value: 'jernih', label: 'Ya, pikiran jadi balik jernih' },
+  { value: 'lumayan', label: 'Lumayan' },
+  { value: 'pusing', label: 'Enggak, malah makin pusing' },
 ]
-const DURATION_OPTIONS = [
-  { value: 'kependekan', label: 'Kependekan' },
-  { value: 'pas', label: 'Pas' },
-  { value: 'kelamaan', label: 'Kelamaan' },
+const DURASI_OPTIONS = [
+  { value: 'terlalu_cepat', label: 'Terlalu cepat (belum puas scrolling)' },
+  { value: 'pas', label: 'Pas banget buat ngasih jeda otak' },
+  { value: 'terlalu_lama', label: 'Terlalu lama' },
+]
+const PASANG_OPTIONS = [
+  { value: 'mau_banget', label: 'Mau banget' },
+  { value: 'mikir', label: 'Masih mikir-mikir' },
+  { value: 'gak_mau', label: 'Gak mau (gak suka diganggu)' },
 ]
 
 export default function Survey() {
@@ -32,9 +32,9 @@ export default function Survey() {
   // All answers live in state for now (not persisted).
   const [form, setForm] = useState({
     perasaan: '',
-    fokus: null, // 1–5
-    pasangApp: '',
+    fokus: '',
     durasi: '',
+    pasangApp: '',
     saran: '',
   })
 
@@ -46,9 +46,9 @@ export default function Survey() {
     // the thank-you screen always shows regardless of the insert result.
     update({
       perasaan: form.perasaan || null,
-      skala_fokus: form.fokus,
-      mau_pasang: form.pasangApp || null,
+      skala_fokus: form.fokus || null,
       durasi_feedback: form.durasi || null,
+      mau_pasang: form.pasangApp || null,
       saran: form.saran || null,
     })
     // eslint-disable-next-line no-console
@@ -79,37 +79,36 @@ export default function Survey() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-5">
-        <Field label="Apa yang kamu rasakan saat layar tertutup?">
-          <Segmented
-            options={FEELING_OPTIONS}
+      <div className="flex flex-col gap-6">
+        <Field label="1. Gimana perasaanmu pas lagi asik scrolling tiba-tiba di-stop otomatis sama game memory?">
+          <OptionList
+            options={PERASAAN_OPTIONS}
             value={form.perasaan}
             onChange={(v) => set('perasaan', v)}
           />
         </Field>
 
-        <Field label="Apakah kepalamu terasa lebih fokus?">
-          <Scale
+        <Field label="2. Setelah main game memory tadi, apakah kepalamu merasa lebih rileks/fokus?">
+          <OptionList
+            options={FOKUS_OPTIONS}
             value={form.fokus}
             onChange={(v) => set('fokus', v)}
-            lowLabel="Tidak fokus"
-            highLabel="Sangat fokus"
           />
         </Field>
 
-        <Field label="Mau memasang aplikasi seperti ini?">
-          <Segmented
-            options={INSTALL_OPTIONS}
-            value={form.pasangApp}
-            onChange={(v) => set('pasangApp', v)}
-          />
-        </Field>
-
-        <Field label="Menurutmu durasi 3 menit tadi…">
-          <Segmented
-            options={DURATION_OPTIONS}
+        <Field label="3. Menurutmu, durasi munculnya interupsi game tadi gimana?">
+          <OptionList
+            options={DURASI_OPTIONS}
             value={form.durasi}
             onChange={(v) => set('durasi', v)}
+          />
+        </Field>
+
+        <Field label="4. Kalau sistem/aplikasi interupsi kayak gini beneran ada, kamu mau pasang di HP-mu?">
+          <OptionList
+            options={PASANG_OPTIONS}
+            value={form.pasangApp}
+            onChange={(v) => set('pasangApp', v)}
           />
         </Field>
 

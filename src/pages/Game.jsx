@@ -2,15 +2,30 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../context/SessionContext.jsx'
 
-const GAME_DURATION = 5 * 60 // seconds — change to adjust the countdown
+const GAME_DURATION = 5 * 60 // seconds — one clock for the WHOLE game (all levels)
 const FLIP_BACK_DELAY = 800 // ms a mismatched pair stays visible
-const PAIRS = ['🍄', '🌙', '🌊', '🔥', '🌸', '⭐', '🍀', '🎈'] // 8 pairs → 16 cards
 
-// Build a shuffled deck of 12 cards (each emoji twice).
-function makeDeck() {
-  const deck = PAIRS.flatMap((emoji, pairId) => [
-    { id: `${pairId}-a`, pairId, emoji },
-    { id: `${pairId}-b`, pairId, emoji },
+// Emoji pool — levels use the first N of these. Add more to allow more levels.
+const EMOJI_POOL = [
+  '🍄', '🌙', '🌊', '🔥', '🌸', '⭐', '🍀', '🎈',
+  '🍉', '🐳', '🌈', '🎧', '🚀', '🍩', '🦋', '🌵',
+  '🍔', '⚡', '🎲', '🐙', '🍒', '🌻',
+]
+
+const BASE_PAIRS = 8 // level 1 = 8 pairs (4×4)
+const PAIRS_PER_LEVEL = 2 // each level adds one more row (4 cards = 2 pairs)
+
+// How many pairs a given level has (capped by the emoji pool).
+function pairsForLevel(level) {
+  return Math.min(BASE_PAIRS + (level - 1) * PAIRS_PER_LEVEL, EMOJI_POOL.length)
+}
+
+// Build a shuffled deck for a level (each emoji twice). `level` is baked into
+// the card ids so React never reuses DOM nodes between levels.
+function makeDeck(pairCount, level) {
+  const deck = EMOJI_POOL.slice(0, pairCount).flatMap((emoji, pairId) => [
+    { id: `L${level}-${pairId}-a`, pairId, emoji },
+    { id: `L${level}-${pairId}-b`, pairId, emoji },
   ])
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -29,53 +44,62 @@ export default function Game() {
   const navigate = useNavigate()
   const { update } = useSession()
 
-  const [deck, setDeck] = useState(() => makeDeck())
+  const [level, setLevel] = useState(1)
+  const [deck, setDeck] = useState(() => makeDeck(pairsForLevel(1), 1))
   const [flipped, setFlipped] = useState([]) // indices currently face-up & unmatched
-  const [matched, setMatched] = useState(() => new Set()) // matched pairIds
+  const [matched, setMatched] = useState(() => new Set()) // matched pairIds THIS level
   const [locked, setLocked] = useState(false) // input lock during flip-back
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION)
   const [timeExpired, setTimeExpired] = useState(false)
 
-  // --- silent stats (state only, not persisted) ---
+  const levelPairs = pairsForLevel(level)
+
+  // --- silent stats: totals accumulate ACROSS levels (not reset per level) ---
   const startRef = useRef(Date.now())
   const timeExpiredRef = useRef(false)
   const [stats, setStats] = useState({
-    pairsFound: 0,
-    totalClicks: 0,
+    pairsFound: 0, // cumulative pairs solved across all levels
+    totalClicks: 0, // cumulative card clicks
     timeUsed: 0,
     outcome: null, // 'completed'
     timeExpired: false, // did the clock hit 0 before finishing?
+    levelReached: 1,
   })
   const statsRef = useRef(stats)
-  statsRef.current = stats // keep a ref mirror so finish() can read final values
+  statsRef.current = stats // ref mirror so finish() can read final values
   const endedRef = useRef(false)
 
   // Finish once: record stats to the session store, then move to Choice.
-  const finish = useCallback(() => {
-    if (endedRef.current) return
-    endedRef.current = true
-    const s = statsRef.current
-    const summary = {
-      pairsFound: s.pairsFound,
-      totalClicks: s.totalClicks,
-      timeUsed: Math.round((Date.now() - startRef.current) / 1000),
-      outcome: 'completed',
-      timeExpired: timeExpiredRef.current,
-    }
-    setStats(summary)
-    update({
-      pasang_ketemu: summary.pairsFound,
-      total_klik: summary.totalClicks,
-      waktu_game_detik: summary.timeUsed,
-      game_selesai: summary.outcome === 'completed',
-    })
-    // eslint-disable-next-line no-console
-    console.log('[mindfulscroll] game summary', summary)
-    navigate('/choice')
-  }, [navigate, update])
+  const finish = useCallback(
+    (reachedLevel) => {
+      if (endedRef.current) return
+      endedRef.current = true
+      const s = statsRef.current
+      const summary = {
+        pairsFound: s.pairsFound,
+        totalClicks: s.totalClicks,
+        timeUsed: Math.round((Date.now() - startRef.current) / 1000),
+        outcome: 'completed',
+        timeExpired: timeExpiredRef.current,
+        levelReached: reachedLevel,
+      }
+      setStats(summary)
+      update({
+        pasang_ketemu: summary.pairsFound,
+        total_klik: summary.totalClicks,
+        waktu_game_detik: summary.timeUsed,
+        game_selesai: summary.outcome === 'completed',
+      })
+      // eslint-disable-next-line no-console
+      console.log('[mindfulscroll] game summary', summary)
+      navigate('/choice')
+    },
+    [navigate, update],
+  )
 
-  // Countdown timer. Reaching 0 does NOT end the game — it just stops the
-  // clock; the player still has to finish before moving on.
+  // Countdown timer — ONE clock for the whole game. It keeps running across
+  // level changes (timeLeft is never reset). Reaching 0 doesn't end the game,
+  // it just stops the clock; the player still finishes the current level.
   useEffect(() => {
     if (timeLeft <= 0) {
       timeExpiredRef.current = true
@@ -86,12 +110,23 @@ export default function Game() {
     return () => clearTimeout(id)
   }, [timeLeft])
 
-  // The only way out: all pairs matched → go to Choice.
+  // A level is cleared once all its pairs are matched.
   useEffect(() => {
-    if (matched.size === PAIRS.length) {
-      finish()
+    if (matched.size === 0 || matched.size !== levelPairs) return
+
+    if (timeExpiredRef.current) {
+      // Time's already up — this was the last level. Exit to Choice.
+      finish(level)
+    } else {
+      // Still time on the clock → next level with more cards, SAME timer.
+      const nextLevel = level + 1
+      setLevel(nextLevel)
+      setDeck(makeDeck(pairsForLevel(nextLevel), nextLevel))
+      setMatched(new Set())
+      setFlipped([])
+      setLocked(false)
     }
-  }, [matched, finish])
+  }, [matched, levelPairs, level, finish])
 
   const handleCardClick = (index) => {
     if (locked) return
@@ -131,20 +166,21 @@ export default function Game() {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center gap-5 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold sm:text-2xl">Memory Match</h1>
+      <header className="sticky top-0 z-10 -mx-4 flex items-center justify-between bg-slate-50/95 px-4 py-2 backdrop-blur">
+        <div>
+          <h1 className="text-xl font-bold sm:text-2xl">Memory Match</h1>
+          <p className="text-sm font-medium text-slate-500">Level {level}</p>
+        </div>
         <div
           className={`rounded-full px-4 py-1.5 font-mono text-lg font-semibold tabular-nums ${
-            timeLeft <= 30
-              ? 'bg-red-100 text-red-700'
-              : 'bg-slate-900 text-white'
+            timeLeft <= 30 ? 'bg-red-100 text-red-700' : 'bg-slate-900 text-white'
           }`}
         >
           {formatTime(timeLeft)}
         </div>
       </header>
 
-      <div className="grid grid-cols-4 grid-rows-4 gap-3">
+      <div className="grid grid-cols-4 gap-3">
         {deck.map((card, index) => {
           const faceUp = isFaceUp(index)
           const solved = matched.has(card.pairId)
@@ -171,8 +207,8 @@ export default function Game() {
 
       <p className="text-center text-sm text-slate-500">
         {timeExpired
-          ? 'Waktu habis — selesaikan dulu untuk lanjut 🌿'
-          : `Pasangan ketemu: ${stats.pairsFound} / ${PAIRS.length}`}
+          ? 'Waktu habis — selesaikan level ini untuk lanjut 🌿'
+          : `Pasangan ketemu: ${matched.size} / ${levelPairs}`}
       </p>
     </div>
   )

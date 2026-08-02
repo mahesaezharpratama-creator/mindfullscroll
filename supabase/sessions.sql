@@ -5,11 +5,12 @@ create table if not exists public.sessions (
   session_id            uuid primary key,
   created_at            timestamptz not null default now(),
 
-  -- Onboarding
-  umur                  integer,
+  -- Onboarding (jawaban pilihan ganda disimpan sebagai kode teks)
+  umur                  text,
   jenis_kelamin         text,
   jam_medsos            text,
-  skala_kecanduan       integer,
+  skala_kecanduan       text,
+  gagal_berhenti        text,
 
   -- Feed
   durasi_scroll_detik   integer,
@@ -27,7 +28,7 @@ create table if not exists public.sessions (
 
   -- Survey
   perasaan              text,
-  skala_fokus           integer,
+  skala_fokus           text,
   mau_pasang            text,
   durasi_feedback       text,
   saran                 text
