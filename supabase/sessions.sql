@@ -21,6 +21,7 @@ create table if not exists public.sessions (
   total_klik            integer,
   waktu_game_detik      integer,
   game_selesai          boolean,
+  level_tercapai        integer,
 
   -- Choice
   final_choice          text,

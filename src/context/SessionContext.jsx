@@ -26,6 +26,7 @@ function makeInitialSession() {
     total_klik: null,
     waktu_game_detik: null,
     game_selesai: null,
+    level_tercapai: null,
     // choice
     final_choice: null,
     waktu_mikir_detik: null,

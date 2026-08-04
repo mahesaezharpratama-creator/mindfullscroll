@@ -89,6 +89,7 @@ export default function Game() {
         total_klik: summary.totalClicks,
         waktu_game_detik: summary.timeUsed,
         game_selesai: summary.outcome === 'completed',
+        level_tercapai: summary.levelReached,
       })
       // eslint-disable-next-line no-console
       console.log('[mindfulscroll] game summary', summary)
