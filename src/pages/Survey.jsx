@@ -3,26 +3,26 @@ import { useSession } from '../context/SessionContext.jsx'
 import { saveSession } from '../lib/supabase.js'
 import { Field, OptionList, TextArea } from '../components/FormControls.jsx'
 
-// --- question config — edit labels/values here to change wording ---
+// --- question config — labels are display text; values are stored as-is ---
 const PERASAAN_OPTIONS = [
-  { value: 'kaget_sadar', label: 'Kaget/kesel bentar, tapi terus sadar waktu' },
-  { value: 'biasa', label: 'Biasa aja' },
-  { value: 'kesel_keluar', label: 'Kesel banget, pengen keluar dari web' },
+  { value: 'kaget_sadar', label: 'Startled/annoyed briefly, but became time-aware' },
+  { value: 'biasa', label: 'Neutral' },
+  { value: 'kesel_keluar', label: 'Very annoyed, wanted to leave the site' },
 ]
 const FOKUS_OPTIONS = [
-  { value: 'jernih', label: 'Ya, pikiran jadi balik jernih' },
-  { value: 'lumayan', label: 'Lumayan' },
-  { value: 'pusing', label: 'Enggak, malah makin pusing' },
+  { value: 'jernih', label: 'Yes, my mind felt clearer' },
+  { value: 'lumayan', label: 'Somewhat' },
+  { value: 'pusing', label: 'No, I felt more dizzy' },
 ]
 const DURASI_OPTIONS = [
-  { value: 'terlalu_cepat', label: 'Terlalu cepat (belum puas scrolling)' },
-  { value: 'pas', label: 'Pas banget buat ngasih jeda otak' },
-  { value: 'terlalu_lama', label: 'Terlalu lama' },
+  { value: 'terlalu_cepat', label: 'Too soon (had not scrolled enough)' },
+  { value: 'pas', label: 'Just right for a mental break' },
+  { value: 'terlalu_lama', label: 'Too long' },
 ]
 const PASANG_OPTIONS = [
-  { value: 'mau_banget', label: 'Mau banget' },
-  { value: 'mikir', label: 'Masih mikir-mikir' },
-  { value: 'gak_mau', label: 'Gak mau (gak suka diganggu)' },
+  { value: 'mau_banget', label: 'Definitely yes' },
+  { value: 'mikir', label: 'Still thinking about it' },
+  { value: 'gak_mau', label: 'No (do not like being interrupted)' },
 ]
 
 export default function Survey() {
@@ -61,10 +61,10 @@ export default function Survey() {
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
         <div className="text-5xl">🌿</div>
-        <h1 className="text-2xl font-bold text-slate-900">Terima kasih!</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Thank you!</h1>
         <p className="text-sm leading-relaxed text-slate-600">
-          Jawabanmu sudah terekam. Terima kasih sudah berpartisipasi dalam
-          penelitian ini.
+          Your responses have been recorded. Thank you for participating in this
+          study.
         </p>
       </div>
     )
@@ -73,14 +73,14 @@ export default function Survey() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col gap-6 px-5 py-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-slate-900">Kuesioner Akhir</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Final Questionnaire</h1>
         <p className="text-sm text-slate-600">
-          Beberapa pertanyaan singkat tentang pengalamanmu barusan.
+          A few short questions about your experience just now.
         </p>
       </header>
 
       <div className="flex flex-col gap-6">
-        <Field label="1. Gimana perasaanmu pas lagi asik scrolling tiba-tiba di-stop otomatis sama game memory?">
+        <Field label="1. How did you feel when your scrolling was suddenly stopped by the memory game?">
           <OptionList
             options={PERASAAN_OPTIONS}
             value={form.perasaan}
@@ -88,7 +88,7 @@ export default function Survey() {
           />
         </Field>
 
-        <Field label="2. Setelah main game memory tadi, apakah kepalamu merasa lebih rileks/fokus?">
+        <Field label="2. After playing the memory game, did your mind feel more relaxed/focused?">
           <OptionList
             options={FOKUS_OPTIONS}
             value={form.fokus}
@@ -96,7 +96,7 @@ export default function Survey() {
           />
         </Field>
 
-        <Field label="3. Menurutmu, durasi munculnya interupsi game tadi gimana?">
+        <Field label="3. What do you think about the timing of the game interruption?">
           <OptionList
             options={DURASI_OPTIONS}
             value={form.durasi}
@@ -104,7 +104,7 @@ export default function Survey() {
           />
         </Field>
 
-        <Field label="4. Kalau sistem/aplikasi interupsi kayak gini beneran ada, kamu mau pasang di HP-mu?">
+        <Field label="4. If an interruption app like this really existed, would you install it on your phone?">
           <OptionList
             options={PASANG_OPTIONS}
             value={form.pasangApp}
@@ -112,9 +112,9 @@ export default function Survey() {
           />
         </Field>
 
-        <Field label="Saran atau masukan (opsional)">
+        <Field label="Suggestions or feedback (optional)">
           <TextArea
-            placeholder="Tulis di sini…"
+            placeholder="Write here…"
             value={form.saran}
             onChange={(e) => set('saran', e.target.value)}
           />
@@ -126,7 +126,7 @@ export default function Survey() {
         onClick={handleSubmit}
         className="w-full rounded-2xl bg-emerald-600 px-6 py-4 text-lg font-semibold text-white transition hover:bg-emerald-500 active:scale-[0.98]"
       >
-        Selesai
+        Finish
       </button>
     </div>
   )

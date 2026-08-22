@@ -22,7 +22,7 @@ export function TextArea(props) {
   return <textarea rows={4} className={`${baseInput} resize-none`} {...props} />
 }
 
-export function Select({ options, placeholder = 'Pilih…', value, onChange }) {
+export function Select({ options, placeholder = 'Select…', value, onChange }) {
   return (
     <select
       className={baseInput}

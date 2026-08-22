@@ -3,31 +3,31 @@ import { useNavigate } from 'react-router-dom'
 import { useSession } from '../context/SessionContext.jsx'
 import { Field, OptionList } from '../components/FormControls.jsx'
 
-// --- question config — edit labels/values here to change wording ---
+// --- question config — labels are display text; values are stored as-is ---
 const UMUR_OPTIONS = [
-  { value: 'lt_15', label: '< 15 Tahun' },
-  { value: '15_18', label: '15 – 18 Tahun (Usia SMA)' },
-  { value: 'gt_18', label: '> 18 Tahun' },
+  { value: 'lt_15', label: '< 15 years' },
+  { value: '15_18', label: '15–18 years (high-school age)' },
+  { value: 'gt_18', label: '> 18 years' },
 ]
 const GENDER_OPTIONS = [
-  { value: 'perempuan', label: 'Perempuan' },
-  { value: 'laki-laki', label: 'Laki-laki' },
-  { value: 'lainnya', label: 'Lainnya / tidak ingin menyebut' },
+  { value: 'perempuan', label: 'Female' },
+  { value: 'laki-laki', label: 'Male' },
+  { value: 'lainnya', label: 'Other / prefer not to say' },
 ]
 const JAM_SCROLL_OPTIONS = [
-  { value: 'lt_1', label: '< 1 Jam' },
-  { value: '1_3', label: '1 – 3 Jam' },
-  { value: 'gt_3', label: '> 3 Jam' },
+  { value: 'lt_1', label: '< 1 hour' },
+  { value: '1_3', label: '1–3 hours' },
+  { value: 'gt_3', label: '> 3 hours' },
 ]
 const KECANDUAN_OPTIONS = [
-  { value: 'ya_banget', label: 'Ya, banget (susah berhenti)' },
-  { value: 'kadang', label: 'Lumayan / Kadang-kadang' },
-  { value: 'terkontrol', label: 'Gak terlalu (masih bisa kontrol)' },
+  { value: 'ya_banget', label: 'Yes, absolutely (hard to stop)' },
+  { value: 'kadang', label: 'Somewhat / sometimes' },
+  { value: 'terkontrol', label: 'Not really (still in control)' },
 ]
 const GAGAL_BERHENTI_OPTIONS = [
-  { value: 'sering', label: 'Sering banget' },
-  { value: 'beberapa_kali', label: 'Pernah beberapa kali' },
-  { value: 'tidak_pernah', label: 'Gak pernah' },
+  { value: 'sering', label: 'Very often' },
+  { value: 'beberapa_kali', label: 'A few times' },
+  { value: 'tidak_pernah', label: 'Never' },
 ]
 
 export default function Onboarding() {
@@ -63,16 +63,16 @@ export default function Onboarding() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col gap-6 px-5 py-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold text-slate-900">Selamat Datang 👋</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Welcome 👋</h1>
         <p className="text-sm leading-relaxed text-slate-600">
-          Ini adalah penelitian tentang kebiasaan scrolling. Kamu akan
-          menggunakan aplikasi simulasi selama beberapa menit lalu mengisi
-          kuesioner. Data anonim, hanya untuk penelitian.
+          This is a study about scrolling habits. You will use a simulation app
+          for a few minutes and then answer a questionnaire. Your data is
+          anonymous and used for research only.
         </p>
       </header>
 
       <div className="flex flex-col gap-6">
-        <Field label="1. Berapa umur kamu saat ini?">
+        <Field label="1. How old are you?">
           <OptionList
             options={UMUR_OPTIONS}
             value={form.umur}
@@ -80,7 +80,7 @@ export default function Onboarding() {
           />
         </Field>
 
-        <Field label="Jenis kelamin">
+        <Field label="Gender">
           <OptionList
             options={GENDER_OPTIONS}
             value={form.jenisKelamin}
@@ -88,7 +88,7 @@ export default function Onboarding() {
           />
         </Field>
 
-        <Field label="2. Berapa jam biasanya kamu scrolling TikTok/Reels dalam sehari?">
+        <Field label="2. How many hours do you usually scroll TikTok/Reels per day?">
           <OptionList
             options={JAM_SCROLL_OPTIONS}
             value={form.jamMedsos}
@@ -96,7 +96,7 @@ export default function Onboarding() {
           />
         </Field>
 
-        <Field label="3. Apakah kamu merasa sudah di tahap kecanduan / susah berhenti scrolling?">
+        <Field label="3. Do you feel you are at the point of addiction / that it is hard to stop scrolling?">
           <OptionList
             options={KECANDUAN_OPTIONS}
             value={form.kecanduan}
@@ -104,7 +104,7 @@ export default function Onboarding() {
           />
         </Field>
 
-        <Field label="4. Pernah berniat berhenti scrolling buat belajar/istirahat, tapi tetap gagal?">
+        <Field label="4. Have you ever intended to stop scrolling to study/rest, but still failed?">
           <OptionList
             options={GAGAL_BERHENTI_OPTIONS}
             value={form.gagalBerhenti}
@@ -121,7 +121,7 @@ export default function Onboarding() {
           className="mt-0.5 h-5 w-5 shrink-0 accent-slate-900"
         />
         <span className="text-sm text-slate-700">
-          Saya bersedia mengikuti penelitian ini
+          I am willing to participate in this study
         </span>
       </label>
 
@@ -131,7 +131,7 @@ export default function Onboarding() {
         disabled={!form.bersedia}
         className="w-full rounded-2xl bg-slate-900 px-6 py-4 text-lg font-semibold text-white transition enabled:hover:bg-slate-700 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Mulai
+        Start
       </button>
     </div>
   )

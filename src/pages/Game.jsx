@@ -208,8 +208,8 @@ export default function Game() {
 
       <p className="text-center text-sm text-slate-500">
         {timeExpired
-          ? 'Waktu habis — selesaikan level ini untuk lanjut 🌿'
-          : `Pasangan ketemu: ${matched.size} / ${levelPairs}`}
+          ? "Time's up — finish this level to continue 🌿"
+          : `Pairs found: ${matched.size} / ${levelPairs}`}
       </p>
     </div>
   )

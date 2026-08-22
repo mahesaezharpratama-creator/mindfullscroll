@@ -128,10 +128,10 @@ function BreakOverlay({ seconds }) {
   return (
     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-black/70 px-6 text-center backdrop-blur-sm">
       <p className="text-2xl font-semibold text-white">
-        Waktunya rehat sejenak 🌿
+        Time for a short break 🌿
       </p>
       <p className="text-base text-white/85">
-        Sesi akan dialihkan dalam {seconds} detik...
+        Redirecting in {seconds} seconds...
       </p>
       <div className="mt-2 flex h-24 w-24 items-center justify-center rounded-full border-2 border-white/40 text-5xl font-bold text-white">
         {seconds}

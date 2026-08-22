@@ -33,7 +33,7 @@ export default function Choice() {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-10 px-6 text-center">
       <h1 className="max-w-md text-2xl font-semibold leading-snug text-slate-800">
-        Sesi rehatmu sudah selesai. Apa yang ingin kamu lakukan sekarang?
+        Your break is over. What would you like to do now?
       </h1>
 
       <div className="flex w-full max-w-md flex-col gap-4">
@@ -42,14 +42,14 @@ export default function Choice() {
           onClick={() => handleChoose('lanjut_scroll')}
           className="w-full rounded-2xl bg-slate-900 px-6 py-5 text-lg font-semibold text-white transition hover:bg-slate-700 active:scale-[0.98]"
         >
-          Lanjut Scroll
+          Continue Scrolling
         </button>
         <button
           type="button"
           onClick={() => handleChoose('istirahat')}
           className="w-full rounded-2xl bg-emerald-600 px-6 py-5 text-lg font-semibold text-white transition hover:bg-emerald-500 active:scale-[0.98]"
         >
-          Istirahat
+          Take a Break
         </button>
       </div>
     </div>
